@@ -39,7 +39,7 @@ class SmtpVerificationEmailSenderTest {
         message.saveChanges();
         assertEquals("Aktivasi Akun CareerTrack", message.getSubject());
         assertEquals("newuser@example.test", message.getAllRecipients()[0].toString());
-        assertEquals("no-reply@careertrack.test", message.getFrom()[0].toString());
+        assertEquals("CareerTrack <no-reply@careertrack.test>", message.getFrom()[0].toString());
         String html = findContent(message, "text/html");
         String plain = findContent(message, "text/plain");
         assertNotNull(html);
@@ -48,6 +48,25 @@ class SmtpVerificationEmailSenderTest {
         assertFalse(html.contains("<script>"));
         assertTrue(html.contains("abc&amp;source=email"));
         assertTrue(plain.contains(url));
+    }
+
+    @Test
+    void showsTrustDetailsAndLeavesNoPlaceholders() throws Exception {
+        String url = "https://careertrack.example/verify-email#token=abc";
+        service.sendVerificationEmail("newuser@example.test", "{{url}} $1", url, 24);
+        message.saveChanges();
+
+        String html = findContent(message, "text/html");
+        String plain = findContent(message, "text/plain");
+        for (String body : new String[]{html, plain}) {
+            assertTrue(body.contains("no-reply@careertrack.test"));
+            assertTrue(body.contains("careertrack.example"));
+            assertTrue(body.contains("24 jam"));
+        }
+        // A name that looks like a placeholder stays plain text.
+        assertTrue(html.contains("<strong>{{url}} $1</strong>"));
+        assertFalse(html.replace("{{url}} $1", "").contains("{{"));
+        assertFalse(html.contains("<img"));
     }
 
     @Test
