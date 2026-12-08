@@ -78,7 +78,7 @@ class SmtpVerificationEmailSenderTest {
                 () -> service.sendVerificationEmail("newuser@example.test", "New User",
                         "https://careertrack.example/verify-email#token=secret-token", 24));
 
-        assertEquals("Verification email delivery failed", failure.getMessage());
+        assertEquals("Email delivery failed", failure.getMessage());
         assertNull(failure.getCause());
     }
 
