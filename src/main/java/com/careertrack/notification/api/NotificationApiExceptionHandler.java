@@ -8,7 +8,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-@RestControllerAdvice(assignableTypes = VerificationEmailController.class)
+@RestControllerAdvice(assignableTypes = {VerificationEmailController.class, PasswordResetEmailController.class})
 public final class NotificationApiExceptionHandler {
 
     // Never echo request bodies or validation errors: the URL may contain a token.
